@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accenture Executive Engagement — Ferrero Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --ferrero-red:#C8102E;
+    --ferrero-gold:#C4922A;
+    --ferrero-dark:#0F0D0B;
+    --ferrero-charcoal:#1C1A18;
+    --ferrero-warm:#2A2520;
+    --ferrero-cream:#F5EDD8;
+    --ferrero-light:#FAF6EE;
+    --ferrero-muted:#8A7E70;
+    --font-display:'Playfair Display',serif;
+    --font-body:'DM Sans',sans-serif;
+  }
+  body{background:var(--ferrero-dark);color:var(--ferrero-cream);font-family:var(--font-body);overflow:hidden;height:100vh;width:100vw}
+  .deck{width:100%;height:100vh;position:relative}
+  .slide{position:absolute;inset:0;display:none;flex-direction:column;padding:0;overflow:hidden}
+  .slide.active{display:flex}
+  .slide-bg{position:absolute;inset:0;z-index:0}
+  .slide-content{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;padding:56px 72px 40px}
+  .nav{position:fixed;bottom:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:20px 72px;background:linear-gradient(transparent,rgba(10,8,6,0.95))}
+  .nav-dots{display:flex;gap:6px}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--ferrero-muted);cursor:pointer;transition:all .3s}
+  .dot.active{background:var(--ferrero-gold);width:18px;border-radius:3px}
+  .nav-btn{background:none;border:1px solid rgba(196,146,42,0.4);color:var(--ferrero-gold);padding:10px 24px;cursor:pointer;font-family:var(--font-body);font-size:13px;letter-spacing:0.08em;text-transform:uppercase;transition:all .25s;border-radius:2px}
+  .nav-btn:hover{background:rgba(196,146,42,0.1);border-color:var(--ferrero-gold)}
+  .nav-btn:disabled{opacity:0.25;cursor:default}
+  .slide-num{font-size:12px;color:var(--ferrero-muted);letter-spacing:0.1em}
+  .tag{font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:var(--ferrero-gold);margin-bottom:16px;font-weight:500}
+  h1{font-family:var(--font-display);font-size:clamp(28px,4vw,52px);font-weight:700;line-height:1.1;color:var(--ferrero-cream);margin-bottom:8px}
+  h2{font-family:var(--font-display);font-size:clamp(22px,3vw,38px);font-weight:600;line-height:1.15;color:var(--ferrero-cream);margin-bottom:6px}
+  h3{font-family:var(--font-body);font-size:14px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--ferrero-gold);margin-bottom:12px}
+  .subtitle{font-size:clamp(14px,1.6vw,18px);color:var(--ferrero-muted);font-weight:300;margin-bottom:32px}
+  .rule{width:64px;height:2px;background:var(--ferrero-red);margin-bottom:32px}
+  .rule-gold{width:64px;height:2px;background:var(--ferrero-gold);margin-bottom:28px}
+  .cols{display:grid;gap:32px;flex:1}
+  .cols-2{grid-template-columns:1fr 1fr}
+  .cols-3{grid-template-columns:1fr 1fr 1fr}
+  .card{background:rgba(255,255,255,0.04);border:1px solid rgba(196,146,42,0.15);border-radius:4px;padding:28px 28px 24px}
+  .card-red{background:rgba(200,16,46,0.08);border:1px solid rgba(200,16,46,0.25);border-radius:4px;padding:24px}
+  .card-highlight{background:rgba(196,146,42,0.08);border:1px solid rgba(196,146,42,0.35);border-radius:4px;padding:24px}
+  ul{list-style:none;padding:0}
+  ul li{font-size:clamp(13px,1.3vw,15px);color:#C8BAA8;line-height:1.7;padding:5px 0 5px 20px;position:relative;font-weight:300}
+  ul li::before{content:'';position:absolute;left:0;top:14px;width:8px;height:1px;background:var(--ferrero-gold)}
+  .big-stat{font-family:var(--font-display);font-size:clamp(32px,5vw,68px);font-weight:700;color:var(--ferrero-red);line-height:1}
+  .big-stat-sub{font-size:13px;color:var(--ferrero-muted);letter-spacing:0.08em;text-transform:uppercase;margin-top:6px}
+  .corner-mark{position:absolute;top:28px;right:72px;z-index:10;font-size:11px;letter-spacing:0.15em;color:var(--ferrero-muted);text-transform:uppercase}
+  .accenture-badge{display:flex;align-items:center;gap:10px;margin-bottom:40px}
+  .acc-logo{font-family:var(--font-body);font-size:20px;font-weight:500;color:var(--ferrero-cream);letter-spacing:-0.01em}
+  .acc-mark{width:22px;height:22px;background:var(--ferrero-red);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:white}
+  .cover-meta{display:flex;gap:40px;margin-top:auto;padding-top:32px;border-top:1px solid rgba(196,146,42,0.2)}
+  .meta-item{display:flex;flex-direction:column;gap:4px}
+  .meta-label{font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:var(--ferrero-muted)}
+  .meta-value{font-size:14px;color:var(--ferrero-cream);font-weight:400}
+  .pill{display:inline-block;padding:4px 14px;border-radius:2px;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;font-weight:500}
+  .pill-red{background:rgba(200,16,46,0.2);color:#E85A72;border:1px solid rgba(200,16,46,0.35)}
+  .pill-gold{background:rgba(196,146,42,0.15);color:var(--ferrero-gold);border:1px solid rgba(196,146,42,0.35)}
+  .divider{width:100%;height:1px;background:rgba(196,146,42,0.12);margin:20px 0}
+  .icon-box{width:36px;height:36px;border:1px solid rgba(196,146,42,0.3);display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:14px;border-radius:3px}
+  .outcome-bar{display:flex;align-items:center;gap:16px;padding:16px 20px;background:rgba(200,16,46,0.06);border-left:3px solid var(--ferrero-red);border-radius:0 3px 3px 0;margin-top:16px}
+  .outcome-label{font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:var(--ferrero-red);font-weight:500;flex-shrink:0}
+  .outcome-text{font-size:14px;color:var(--ferrero-cream);font-weight:300}
+  .closing-word{font-family:var(--font-display);font-size:clamp(40px,7vw,96px);font-weight:700;line-height:1;color:rgba(200,16,46,0.15);position:absolute;bottom:80px;right:72px;z-index:1;letter-spacing:-0.03em;pointer-events:none}
+  .geo-accent{position:absolute;bottom:60px;right:60px;width:180px;height:180px;border:1px solid rgba(196,146,42,0.08);border-radius:50%;z-index:1}
+  .geo-inner{position:absolute;bottom:80px;right:80px;width:140px;height:140px;border:1px solid rgba(200,16,46,0.08);border-radius:50%;z-index:1}
+  .progress{position:fixed;top:0;left:0;height:2px;background:var(--ferrero-gold);z-index:200;transition:width .4s ease}
+
+  @media (max-width:700px){
+    .slide-content{padding:36px 28px 28px}
+    .nav{padding:16px 28px}
+    .cols-2,.cols-3{grid-template-columns:1fr}
+    h1{font-size:28px}
+    h2{font-size:22px}
+    .cover-meta{flex-direction:column;gap:16px}
+    .corner-mark{right:28px}
+  }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+  <div id="progress-bar" class="progress" style="width:7.14%"></div>
+
+  <!-- SLIDE 1: COVER -->
+  <div class="slide active" data-slide="1">
+    <div class="slide-bg" style="background:radial-gradient(ellipse at 80% 50%, rgba(200,16,46,0.12) 0%, transparent 60%),radial-gradient(ellipse at 20% 80%, rgba(196,146,42,0.06) 0%, transparent 50%),var(--ferrero-dark)"></div>
+    <div class="geo-accent"></div><div class="geo-inner"></div>
+    <div class="slide-content">
+      <div class="accenture-badge">
+        <div class="acc-mark">></div>
+        <span class="acc-logo">Accenture</span>
+      </div>
+      <div class="tag">Executive Engagement — April 2026</div>
+      <h1>Two Businesses.<br>One Opportunity.</h1>
+      <div class="rule"></div>
+      <p style="font-size:clamp(14px,1.8vw,20px);color:#9A8E80;font-weight:300;max-width:520px;line-height:1.7">Strategic transformation roadmap for Wells Enterprises & WK Kellogg</p>
+      <div class="cover-meta">
+        <div class="meta-item"><span class="meta-label">Prepared for</span><span class="meta-value" style="font-size:18px;font-weight:500;color:var(--ferrero-gold)">Lapo, CEO</span></div>
+        <div class="meta-item"><span class="meta-label">Portfolio</span><span class="meta-value">Ferrero Group</span></div>
+        <div class="meta-item"><span class="meta-label">Date</span><span class="meta-value">April 2026</span></div>
+      </div>
+    </div>
+    <div class="corner-mark">Confidential</div>
+  </div>
+
+  <!-- SLIDE 2: EXECUTIVE CONTEXT -->
+  <div class="slide" data-slide="2">
+    <div class="slide-bg" style="background:var(--ferrero-charcoal)"></div>
+    <div class="slide-content">
+      <div class="tag">Slide 1 — Executive Context</div>
+      <h2>One Portfolio,<br>Two Transformation Journeys</h2>
+      <div class="rule-gold"></div>
+      <div class="cols cols-2" style="margin-top:8px">
+        <div class="card">
+          <div class="pill pill-red" style="margin-bottom:14px">Wells Enterprises</div>
+          <ul>
+            <li>Stable, highly customized environment</li>
+            <li>Evaluating modernization pathways</li>
+            <li>Strong existing infrastructure</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="pill pill-gold" style="margin-bottom:14px">WK Kellogg</div>
+          <ul>
+            <li>Mid-transformation, actively evolving</li>
+            <li>Analytics-led commercial evolution</li>
+            <li>Momentum building</li>
+          </ul>
+        </div>
+        <div class="card-highlight" style="grid-column:1/-1">
+          <h3 style="margin-bottom:10px">Accenture Role</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:24px">
+            <div style="flex:1;min-width:160px"><ul><li>Strategic integrator across both businesses</li></ul></div>
+            <div style="flex:1;min-width:160px"><ul><li>Driving fact-based, value-led decisions</li></ul></div>
+            <div style="flex:1;min-width:160px"><ul><li>Sequencing transformation for realization</li></ul></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: OUR POSITION -->
+  <div class="slide" data-slide="3">
+    <div class="slide-bg" style="background:var(--ferrero-charcoal)"></div>
+    <div class="slide-content">
+      <div class="tag">Slide 2 — Our Position</div>
+      <h2>Accenture Across the Portfolio</h2>
+      <div class="rule"></div>
+      <div class="cols cols-3">
+        <div class="card">
+          <div class="icon-box">&#9670;</div>
+          <h3>Wells Enterprises</h3>
+          <ul><li>Trusted advisor at CIO-level engagement</li><li>Diagnostics & strategy leadership</li></ul>
+        </div>
+        <div class="card">
+          <div class="icon-box">&#9670;</div>
+          <h3>WK Kellogg</h3>
+          <ul><li>Embedded delivery partner</li><li>Active ERP, analytics, AI & operations</li></ul>
+        </div>
+        <div class="card">
+          <div class="icon-box">&#9670;</div>
+          <h3>Ferrero Alignment</h3>
+          <ul><li>Bridging group strategy with business autonomy</li><li>End-to-end portfolio visibility</li></ul>
+        </div>
+      </div>
+      <div class="outcome-bar" style="margin-top:24px">
+        <span class="outcome-label">Unique Position</span>
+        <span class="outcome-text">Only partner spanning both businesses end-to-end — from ERP to AI to operations</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: WELLS CURRENT STATE -->
+  <div class="slide" data-slide="4">
+    <div class="slide-bg" style="background:var(--ferrero-charcoal)"></div>
+    <div class="slide-content">
+      <div class="tag">Slide 3 — Wells Enterprises</div>
+      <h2>Current State</h2>
+      <div class="rule"></div>
+      <div class="cols cols-2">
+        <div>
+          <h3 style="margin-bottom:16px">Core Environment</h3>
+          <div class="card" style="height:fit-content">
+            <ul>
+              <li>Deeply customized Oracle EBS</li>
+              <li>Supports manufacturing, supply chain, finance, logistics</li>
+              <li>30+ years of embedded processes</li>
+            </ul>
+          </div>
+        </div>
+        <div>
+          <h3 style="margin-bottom:16px">Modernization Already Underway</h3>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="card-red" style="display:flex;align-items:center;gap:14px;padding:14px 18px">
+              <span style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:#E85A72;min-width:90px">Procurement</span>
+              <span style="font-size:14px;color:var(--ferrero-cream);font-weight:300">SAP Ariba</span>
+            </div>
+            <div class="card-red" style="display:flex;align-items:center;gap:14px;padding:14px 18px">
+              <span style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:#E85A72;min-width:90px">Finance</span>
+              <span style="font-size:14px;color:var(--ferrero-cream);font-weight:300">Oracle EPM Cloud</span>
+            </div>
+            <div class="card-red" style="display:flex;align-items:center;gap:14px;padding:14px 18px">
+              <span style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:#E85A72;min-width:90px">Automation</span>
+              <span style="font-size:14px;color:var(--ferrero-cream);font-weight:300">UiPath</span>
+            </div>
+            <div class="card-red" style="display:flex;align-items:center;gap:14px;padding:14px 18px">
+              <span style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:#E85A72;min-width:90px">Planning</span>
+              <span style="font-size:14px;color:var(--ferrero-cream);font-weight:300">Arkieva, Llamasoft</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: WELLS WHAT WE'VE DONE -->
+  <div class="slide" data-slide="5">
+    <div class="slide-bg" style="background:var(--ferrero-charcoal)"></div>
+    <div class="slide-content">
+      <div class="tag">Slide 4 — Wells Enterprises</div>
+      <h2>What We've Done</h2>
+      <div class="rule-gold"></div>
+      <div class="cols cols-2" style="align-items:start">
+        <div class="card">
+          <h3>Engagement</h3>
+          <ul>
+            <li>Led ERP modernization & strategy discussions</li>
+            <li>Conducted August 2025 on-site deep dive</li>
+            <li>Initiated X-Ray diagnostic analysis</li>
+            <li>Built trust with CIO Ryan Schaap & Kevin Wadle</li>
+          </ul>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="card-highlight">
+            <h3 style="color:var(--ferrero-gold)">Positioning Achieved</h3>
+            <p style="font-size:15px;color:var(--ferrero-cream);font-weight:300;line-height:1.65">Established as <strong style="color:var(--ferrero-gold);font-weight:500">lead strategic assessment partner</strong> in a historically consultant-cautious environment</p>
+          </div>
+          <div class="card" style="background:rgba(200,16,46,0.05);border-color:rgba(200,16,46,0.2)">
+            <h3>Relationship Capital</h3>
+            <p style="font-size:14px;color:#9A8E80;font-weight:300;line-height:1.6">CIO-level trust built through rigorous fact-based analysis and on-site commitment</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: WELLS VALUE -->
+  <div class="slide" data-slide="6">
+    <div class="slide-bg" style="background:var(--ferrero-charcoal)"></div>
+    <div class="slide-content">
+      <div class="tag">Slide 5 — Wells Enterprises</div>
+      <h2>Value Delivered</h2>
+      <div class="rule"></div>
+      <div class="cols cols-3">
+        <div class="card" style="text-align:center;padding:32px 20px">
+          <div class="big-stat">1</div>
+          <div class="big-stat-sub">Clear ERP Framework</div>
+          <div class="divider"></div>
+          <p style="font-size:13px;color:#8A7E70;font-weight:300;line-height:1.6">Clarity across Oracle vs SAP decision pathways</p>
+        </div>
+        <div class="card" style="text-align:center;padding:32px 20px">
+          <div class="big-stat">2</div>
+          <div class="big-stat-sub">Trust Built</div>
+          <div class="divider"></div>
+          <p style="font-size:13px;color:#8A7E70;font-weight:300;line-height:1.6">In a consultant-cautious culture, confidence established</p>
+        </div>
+        <div class="card" style="text-align:center;padding:32px 20px">
+          <div class="big-stat">3</div>
+          <div class="big-stat-sub">Zero Disruption</div>
+          <div class="divider"></div>
+          <p style="font-size:13px;color:#8A7E70;font-weight:300;line-height:1.6">Progress enabled without operational disruption</p>
+        </div>
+      </div>
+      <div class="outcome-bar">
+        <span class="outcome-label">Outcome</span>
+        <span class="outcome-text">Movement from uncertainty → structured, fact-based decision-making</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: WELLS PATH FORWARD -->
+  <div class="slide" data-slide="7">
+    <div class="slide-bg" style="background:var(--ferrero-charcoal)"></div>
+    <div class="slide-content">
+      <div class="tag">Slide 6 — Wells Enterprises</div>
+      <h2>Strategic Path Forward</h2>
+      <div class="rule-gold"></div>
+      <div class="cols cols-2">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card"><h3>Define Future ERP Strategy</h3><ul><li>Oracle optimization vs SAP alignment vs hybrid</li><li>Evaluate total cost and migration complexity</li></ul></div>
+          <div class="card"><h3>De-Risk Transformation</h3><ul><li>Phased approach vs big-bang evaluation</li><li>No-regret sequencing</li></ul></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card"><h3>Align with Ferrero</h3><ul><li>Selective integration while preserving autonomy</li><li>Group architecture harmonization</li></ul></div>
+          <div class="card-highlight"><h3>Accenture Role</h3><p style="font-size:14px;color:var(--ferrero-cream);font-weight:400;line-height:1.65">Drive a <strong style="color:var(--ferrero-gold);font-weight:500">no-regret, value-led roadmap</strong> that aligns ERP direction with Ferrero's long-term vision</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8: WKK CURRENT STATE -->
+  <div class="slide" data-slide="8">
+    <div class="slide-bg" style="background:var(--ferrero-charcoal)"></div>
+    <div class="slide-content">
+      <div class="tag">Slide 7 — WK Kellogg</div>
+      <h2>Current State</h2>
+      <div class="rule"></div>
+      <div style="display:flex;align-items:flex-start;gap:32px;flex:1">
+        <div style="flex:1;display:flex;flex-direction:column;gap:14px">
+          <div class="card-highlight" style="padding:20px 24px">
+            <p style="font-size:14px;color:var(--ferrero-gold);text-transform:uppercase;letter-spacing:0.1em;font-weight:500;margin-bottom:6px">Status</p>
+            <p style="font-size:16px;color:var(--ferrero-cream);font-weight:300;line-height:1.6">Active transformation in commercial analytics</p>
+          </div>
+          <h3 style="margin-top:8px;margin-bottom:0">Engagement Scope</h3>
+          <div class="card">
+            <ul>
+              <li>Trade promotion management (TPM) analytics</li>
+              <li>Offshore sustainment model</li>
+              <li>Onshore program leadership</li>
+            </ul>
+          </div>
+        </div>
+        <div style="flex:1">
+          <h3 style="margin-bottom:16px">Transformation Areas</h3>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;align-items:center;gap:14px;padding:16px 20px;background:rgba(196,146,42,0.06);border-left:3px solid var(--ferrero-gold);border-radius:0 3px 3px 0">
+              <span style="font-size:28px;font-family:var(--font-display);font-weight:700;color:var(--ferrero-red);min-width:40px">01</span>
+              <span style="font-size:14px;color:var(--ferrero-cream);font-weight:300">Analytics-led commercial decisions</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:14px;padding:16px 20px;background:rgba(196,146,42,0.06);border-left:3px solid var(--ferrero-gold);border-radius:0 3px 3px 0">
+              <span style="font-size:28px;font-family:var(--font-display);font-weight:700;color:var(--ferrero-red);min-width:40px">02</span>
+              <span style="font-size:14px;color:var(--ferrero-cream);font-weight:300">Trade effectiveness & ROI optimization</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:14px;padding:16px 20px;background:rgba(196,146,42,0.06);border-left:3px solid var(--ferrero-gold);border-radius:0 3px 3px 0">
+              <span style="font-size:28px;font-family:var(--font-display);font-weight:700;color:var(--ferrero-red);min-width:40px">03</span>
+              <span style="font-size:14px;color:var(--ferrero-cream);font-weight:300">Organizational stability through transition</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 9: WKK WHAT WE'VE DONE -->
+  <div class="slide" data-slide="9">
+    <div class="slide-bg" style="background:var(--ferrero-charcoal)"></div>
+    <div class="slide-content">
+      <div class="tag">Slide 8 — WK Kellogg</div>
+      <h2>What We've Done</h2>
+      <div class="rule-gold"></div>
+      <div class="cols cols-2" style="align-items:start">
+        <div class="card">
+          <h3>Delivery</h3>
+          <ul>
+            <li>Trade promotion effectiveness improvements</li>
+            <li>Embedded analytics into core decision-making</li>
+            <li>Program governance and execution leadership</li>
+            <li>Managed pricing and procurement discussions</li>
+          </ul>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card-red">
+            <h3 style="color:#E85A72">Shift Achieved</h3>
+            <p style="font-size:14px;color:var(--ferrero-cream);font-weight:300;line-height:1.65">From <strong style="color:#E85A72">reporting outputs</strong> to <strong style="color:var(--ferrero-gold)">decision intelligence</strong></p>
+          </div>
+          <div class="card">
+            <h3>Program Stability</h3>
+            <p style="font-size:14px;color:#9A8E80;font-weight:300;line-height:1.6">Maintained execution continuity through significant organizational transitions</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 10: WKK VALUE -->
+  <div class="slide" data-slide="10">
+    <div class="slide-bg" style="background:var(--ferrero-charcoal)"></div>
+    <div class="slide-content">
+      <div class="tag">Slide 9 — WK Kellogg</div>
+      <h2>Value Delivered</h2>
+      <div class="rule"></div>
+      <div class="cols cols-3">
+        <div class="card" style="text-align:center;padding:32px 20px">
+          <div class="big-stat">ROI</div>
+          <div class="big-stat-sub">Trade Promotion</div>
+          <div class="divider"></div>
+          <p style="font-size:13px;color:#8A7E70;font-weight:300;line-height:1.6">Measurable return from trade promotion optimization programs</p>
+        </div>
+        <div class="card" style="text-align:center;padding:32px 20px">
+          <div class="big-stat" style="font-size:clamp(20px,3vw,36px);margin-bottom:8px">Decision<br>Intel</div>
+          <div class="big-stat-sub">Analytics Maturity</div>
+          <div class="divider"></div>
+          <p style="font-size:13px;color:#8A7E70;font-weight:300;line-height:1.6">Reporting evolved to actionable decision intelligence</p>
+        </div>
+        <div class="card" style="text-align:center;padding:32px 20px">
+          <div class="big-stat" style="font-size:clamp(20px,3vw,40px)">Stable</div>
+          <div class="big-stat-sub">Through Transition</div>
+          <div class="divider"></div>
+          <p style="font-size:13px;color:#8A7E70;font-weight:300;line-height:1.6">Continuity maintained during org-wide change</p>
+        </div>
+      </div>
+      <div class="outcome-bar">
+        <span class="outcome-label">Outcome</span>
+        <span class="outcome-text">Shift from data reporting to intelligence-driven commercial decision-making</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 11: WKK PATH FORWARD -->
+  <div class="slide" data-slide="11">
+    <div class="slide-bg" style="background:var(--ferrero-charcoal)"></div>
+    <div class="slide-content">
+      <div class="tag">Slide 10 — WK Kellogg</div>
+      <h2>Strategic Path Forward</h2>
+      <div class="rule-gold"></div>
+      <div class="cols cols-3">
+        <div class="card">
+          <h3>AI-Driven Commercial</h3>
+          <ul>
+            <li>Planogram optimization</li>
+            <li>SKU rationalization</li>
+            <li>Revenue forecasting intelligence</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>GenAI Use Cases</h3>
+          <ul>
+            <li>Shelf validation automation</li>
+            <li>Insight generation at scale</li>
+            <li>Natural language analytics</li>
+          </ul>
+        </div>
+        <div class="card-highlight">
+          <h3>End-to-End Intelligence</h3>
+          <ul>
+            <li>Connect TPM, forecasting & supply chain</li>
+            <li>Unified commercial data backbone</li>
+            <li>Scalable AI-first architecture</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 12: CROSS-PORTFOLIO -->
+  <div class="slide" data-slide="12">
+    <div class="slide-bg" style="background:var(--ferrero-charcoal)"></div>
+    <div class="slide-content">
+      <div class="tag">Slide 11 — Cross-Portfolio</div>
+      <h2>Enterprise-Wide Opportunity</h2>
+      <div class="rule"></div>
+      <div class="cols cols-2">
+        <div class="card"><h3>Enterprise Alignment</h3><ul><li>ERP and architecture harmonization</li><li>Group-level technology coherence</li></ul></div>
+        <div class="card"><h3>Data & AI Backbone</h3><ul><li>Shared data models across portfolio</li><li>Scalable AI infrastructure</li></ul></div>
+        <div class="card"><h3>Commercial Excellence</h3><ul><li>Extend WK Kellogg capabilities to Wells</li><li>Best practices at portfolio scale</li></ul></div>
+        <div class="card-highlight"><h3>Transformation Governance</h3><ul><li>Unified roadmap and execution model</li><li>Single Accenture point of accountability</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 13: WHY ACCENTURE -->
+  <div class="slide" data-slide="13">
+    <div class="slide-bg" style="background:radial-gradient(ellipse at 30% 60%, rgba(200,16,46,0.1) 0%, transparent 55%),var(--ferrero-charcoal)"></div>
+    <div class="slide-content">
+      <div class="tag">Slide 12 — Why Accenture</div>
+      <h2>The Case for Accenture</h2>
+      <div class="rule"></div>
+      <div class="cols cols-2">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card" style="display:flex;gap:18px;align-items:flex-start">
+            <span style="font-size:22px;color:var(--ferrero-red);font-weight:700;font-family:var(--font-display);flex-shrink:0">01</span>
+            <div><h3 style="margin-bottom:6px">Trusted Relationships</h3><p style="font-size:13px;color:#8A7E70;font-weight:300;line-height:1.6">Deep engagement across Wells, WK Kellogg, and Ferrero leadership</p></div>
+          </div>
+          <div class="card" style="display:flex;gap:18px;align-items:flex-start">
+            <span style="font-size:22px;color:var(--ferrero-red);font-weight:700;font-family:var(--font-display);flex-shrink:0">02</span>
+            <div><h3 style="margin-bottom:6px">End-to-End Capabilities</h3><p style="font-size:13px;color:#8A7E70;font-weight:300;line-height:1.6">ERP → Analytics → AI → Operations — a complete transformation partner</p></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card" style="display:flex;gap:18px;align-items:flex-start">
+            <span style="font-size:22px;color:var(--ferrero-red);font-weight:700;font-family:var(--font-display);flex-shrink:0">03</span>
+            <div><h3 style="margin-bottom:6px">Value-First Approach</h3><p style="font-size:13px;color:#8A7E70;font-weight:300;line-height:1.6">No-regret roadmaps grounded in measurable business outcomes</p></div>
+          </div>
+          <div class="card" style="display:flex;gap:18px;align-items:flex-start">
+            <span style="font-size:22px;color:var(--ferrero-red);font-weight:700;font-family:var(--font-display);flex-shrink:0">04</span>
+            <div><h3 style="margin-bottom:6px">Portfolio Positioning</h3><p style="font-size:13px;color:#8A7E70;font-weight:300;line-height:1.6">Uniquely positioned across Wells, WK Kellogg, and Ferrero simultaneously</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 14: NEXT STEPS -->
+  <div class="slide" data-slide="14">
+    <div class="slide-bg" style="background:var(--ferrero-charcoal)"></div>
+    <div class="slide-content">
+      <div class="tag">Slide 13 — Recommended Next Step</div>
+      <h2>Executive Working Session</h2>
+      <div class="rule-gold"></div>
+      <div class="cols cols-2" style="align-items:start">
+        <div>
+          <h3 style="margin-bottom:14px">Session Agenda</h3>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="card-red" style="display:flex;align-items:center;gap:14px"><div style="width:28px;height:28px;border:1px solid rgba(200,16,46,0.4);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#E85A72;flex-shrink:0">1</div><p style="font-size:14px;color:var(--ferrero-cream);font-weight:300">Wells ERP strategy alignment</p></div>
+            <div class="card-red" style="display:flex;align-items:center;gap:14px"><div style="width:28px;height:28px;border:1px solid rgba(200,16,46,0.4);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#E85A72;flex-shrink:0">2</div><p style="font-size:14px;color:var(--ferrero-cream);font-weight:300">WK Kellogg AI roadmap review</p></div>
+            <div class="card-red" style="display:flex;align-items:center;gap:14px"><div style="width:28px;height:28px;border:1px solid rgba(200,16,46,0.4);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#E85A72;flex-shrink:0">3</div><p style="font-size:14px;color:var(--ferrero-cream);font-weight:300">Cross-portfolio synergies discussion</p></div>
+          </div>
+        </div>
+        <div class="card-highlight" style="height:fit-content">
+          <h3 style="color:var(--ferrero-gold)">Desired Outcome</h3>
+          <p style="font-size:clamp(18px,2.5vw,28px);font-family:var(--font-display);color:var(--ferrero-cream);line-height:1.4;margin-bottom:20px">12–24 month transformation roadmap</p>
+          <p style="font-size:13px;color:#9A8E80;font-weight:300;line-height:1.65">A unified executive commitment to sequencing, investment, and governance across the Ferrero portfolio</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 15: CLOSING -->
+  <div class="slide" data-slide="15">
+    <div class="slide-bg" style="background:radial-gradient(ellipse at 60% 40%, rgba(200,16,46,0.18) 0%, transparent 55%),radial-gradient(ellipse at 10% 70%, rgba(196,146,42,0.08) 0%, transparent 50%),var(--ferrero-dark)"></div>
+    <div class="closing-word">Forward.</div>
+    <div class="geo-accent"></div><div class="geo-inner"></div>
+    <div class="slide-content" style="justify-content:center">
+      <div class="accenture-badge" style="margin-bottom:24px">
+        <div class="acc-mark">></div>
+        <span class="acc-logo">Accenture</span>
+      </div>
+      <div class="tag">Slide 14 — Closing</div>
+      <h1 style="font-size:clamp(32px,5.5vw,72px)">Two Businesses.<br><span style="color:var(--ferrero-red)">One Opportunity.</span></h1>
+      <div class="rule" style="width:96px;height:3px;margin:28px 0"></div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:40px">
+        <div style="display:flex;align-items:center;gap:16px"><span style="width:32px;height:1px;background:var(--ferrero-gold);display:block"></span><p style="font-size:clamp(14px,1.6vw,18px);color:#C8BAA8;font-weight:300">Modernize without disruption</p></div>
+        <div style="display:flex;align-items:center;gap:16px"><span style="width:32px;height:1px;background:var(--ferrero-gold);display:block"></span><p style="font-size:clamp(14px,1.6vw,18px);color:#C8BAA8;font-weight:300">Scale value quickly across the portfolio</p></div>
+        <div style="display:flex;align-items:center;gap:16px"><span style="width:32px;height:1px;background:var(--ferrero-gold);display:block"></span><p style="font-size:clamp(14px,1.6vw,18px);color:#C8BAA8;font-weight:300">Align strategically under Ferrero's vision</p></div>
+      </div>
+      <p style="font-size:clamp(14px,1.5vw,17px);color:var(--ferrero-muted);font-style:italic;font-family:var(--font-display)">Accenture is positioned to deliver this — end to end.</p>
+    </div>
+  </div>
+
+  <!-- NAVIGATION -->
+  <div class="nav">
+    <button class="nav-btn" id="prev-btn" onclick="navigate(-1)" disabled>&#8592; Prev</button>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+      <div class="nav-dots" id="dots"></div>
+      <span class="slide-num" id="slide-num">1 / 14</span>
+    </div>
+    <button class="nav-btn" id="next-btn" onclick="navigate(1)">Next &#8594;</button>
+  </div>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let current = 0;
+
+  const dotsContainer = document.getElementById('dots');
+  for(let i=0;i<total;i++){
+    const d = document.createElement('div');
+    d.className = 'dot' + (i===0?' active':'');
+    d.onclick = ()=>goTo(i);
+    dotsContainer.appendChild(d);
+  }
+
+  function goTo(n){
+    slides[current].classList.remove('active');
+    dotsContainer.children[current].classList.remove('active');
+    current = n;
+    slides[current].classList.add('active');
+    dotsContainer.children[current].classList.add('active');
+    document.getElementById('slide-num').textContent = (current+1)+' / '+total;
+    document.getElementById('prev-btn').disabled = current===0;
+    document.getElementById('next-btn').disabled = current===total-1;
+    document.getElementById('progress-bar').style.width = ((current+1)/total*100)+'%';
+  }
+
+  function navigate(dir){ if(current+dir>=0 && current+dir<total) goTo(current+dir); }
+
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key==='ArrowDown') navigate(1);
+    if(e.key==='ArrowLeft'||e.key==='ArrowUp') navigate(-1);
+  });
+
+  let startX=0;
+  document.addEventListener('touchstart',e=>{startX=e.touches[0].clientX});
+  document.addEventListener('touchend',e=>{
+    const dx=e.changedTouches[0].clientX-startX;
+    if(Math.abs(dx)>50) navigate(dx<0?1:-1);
+  });
+</script>
+</body>
+</html>
